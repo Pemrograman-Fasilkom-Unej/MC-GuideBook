@@ -10,10 +10,11 @@ import org.bukkit.inventory.meta.BookMeta;
 import com.darkun7.guidebook.GuideBook;
 import com.darkun7.guidebook.data.BookData;
 
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,11 +51,11 @@ public class GuideCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§7Available:");
 
             for (String name : plugin.getBooks().keySet()) {
-                TextComponent msg = new TextComponent(" §a• §f" + name);
-                msg.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guide " + name));
-                msg.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                        new ComponentBuilder("Click to open book '" + name + "'").create()));
-                player.spigot().sendMessage(msg);
+                Component message = Component.text(" • ", NamedTextColor.GREEN)
+                        .append(Component.text(name, NamedTextColor.WHITE))
+                        .clickEvent(ClickEvent.runCommand("/guide " + name))
+                        .hoverEvent(HoverEvent.showText(Component.text("Click to open book '" + name + "'")));
+                player.sendMessage(message);
             }
             return true;
         }
@@ -73,10 +74,11 @@ public class GuideCommand implements CommandExecutor, TabCompleter {
     private void openBook(Player player, BookData book) {
         ItemStack item = new ItemStack(Material.WRITTEN_BOOK);
         BookMeta meta = (BookMeta) item.getItemMeta();
-        meta.setTitle(book.title);
-        meta.setAuthor(book.author);
+        LegacyComponentSerializer legacySerializer = LegacyComponentSerializer.legacySection();
+        meta.title(legacySerializer.deserialize(book.title));
+        meta.author(legacySerializer.deserialize(book.author));
         for (String page : book.pages) {
-            meta.addPage(page.replace("\\n", "\n"));
+            meta.addPages(legacySerializer.deserialize(page.replace("\\n", "\n")));
         }
         item.setItemMeta(meta);
 

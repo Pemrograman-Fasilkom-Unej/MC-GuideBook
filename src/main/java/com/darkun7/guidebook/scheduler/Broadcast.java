@@ -55,14 +55,9 @@ public class Broadcast {
                     String value = (String) clickMap.get("value");
 
                     if (actionStr != null && value != null) {
-                        ClickEvent.Action action = switch (actionStr.toLowerCase()) {
-                            case "run_command" -> ClickEvent.Action.RUN_COMMAND;
-                            case "suggest_command" -> ClickEvent.Action.SUGGEST_COMMAND;
-                            case "open_url" -> ClickEvent.Action.OPEN_URL;
-                            default -> null;
-                        };
-                        if (action != null) {
-                            component = component.clickEvent(ClickEvent.clickEvent(action, value));
+                        ClickEvent<?> clickEvent = createClickEvent(actionStr, value);
+                        if (clickEvent != null) {
+                            component = component.clickEvent(clickEvent);
                         }
                     }
                 }
@@ -70,6 +65,15 @@ public class Broadcast {
                 messages.add(component);
             }
         }
+    }
+
+    static ClickEvent<?> createClickEvent(String action, String value) {
+        return switch (action.toLowerCase()) {
+            case "run_command" -> ClickEvent.runCommand(value);
+            case "suggest_command" -> ClickEvent.suggestCommand(value);
+            case "open_url" -> ClickEvent.openUrl(value);
+            default -> null;
+        };
     }
 
     public void start(long intervalTicks) {

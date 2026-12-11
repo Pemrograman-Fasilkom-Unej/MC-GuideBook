@@ -1,7 +1,7 @@
 name: GuideBook
-version: 1.0
+version: 1.0.1
 main: com.darkun7.guidebook.GuideBook
-api-version: 1.13
+api-version: '26.3'
 author: Darkun7
 description: The way of survival on this server
 

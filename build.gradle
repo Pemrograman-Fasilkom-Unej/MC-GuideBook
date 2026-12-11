@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.darkun7'
-version = '1.0.0'
+version = '1.0.1'
 
 repositories {
     mavenCentral()
@@ -22,16 +22,22 @@ processResources {
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.21.7-R0.1-SNAPSHOT'
-    compileOnly 'net.md-5:bungeecord-chat:1.16-R0.4' // for TextComponent support
-    compileOnly 'net.kyori:adventure-api:4.17.0'
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.273-stable'
+    testImplementation 'io.papermc.paper:paper-api:26.3.build.273-stable'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
-// tasks.withType(JavaCompile) {
-//     options.compilerArgs << "-Xlint:deprecation"
-// }
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xlint:deprecation'
+}
